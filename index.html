@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>💠 Crystal Clicker Plus</title>
+  <style>
+    body {
+      background: radial-gradient(circle, #111, #000);
+      color: #fff;
+      font-family: 'Segoe UI', sans-serif;
+      text-align: center;
+      padding: 20px;
+    }
+
+    h1 {
+      font-size: 3em;
+      color: #00ffe7;
+      margin-bottom: 10px;
+    }
+
+    #crystal {
+      font-size: 90px;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    #crystal:active {
+      transform: scale(1.2);
+    }
+
+    .rare-crystal {
+      font-size: 60px;
+      color: #ffd700;
+      cursor: pointer;
+      animation: pulse 1s infinite;
+      margin-top: 10px;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+      100% { transform: scale(1); }
+    }
+
+    #count {
+      font-size: 2em;
+      margin: 15px 0;
+    }
+
+    .shop {
+      max-width: 500px;
+      margin: 20px auto;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 20px;
+      border-radius: 12px;
+    }
+
+    .upgrade {
+      background: #005577;
+      border: none;
+      color: white;
+      padding: 12px;
+      width: 100%;
+      margin: 8px 0;
+      font-size: 1em;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .upgrade:hover {
+      background: #0088aa;
+    }
+
+    .stat {
+      font-size: 0.9em;
+      margin-bottom: 12px;
+      color: #aaa;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>💠 Crystal Clicker+</h1>
+
+  <div id="crystal">🔷</div>
+  <div id="rare" style="display:none;" class="rare-crystal" onclick="collectRare()">✨ Rare Crystal!</div>
+  <div id="count">Crystals: 0</div>
+
+  <div class="shop">
+    <button class="upgrade" onclick="buy('clickPower')">
+      Click Power (Lv <span id="clickPowerLevel">1</span>) - <span id="clickPowerCost">10</span>💠
+    </button>
+    <div class="stat">+<span id="clickPowerAmount">1</span> per click</div>
+
+    <button class="upgrade" onclick="buy('autoMiner')">
+      Auto-Miner (Lv <span id="autoMinerLevel">0</span>) - <span id="autoMinerCost">50</span>💠
+    </button>
+    <div class="stat">+<span id="autoMinerAmount">0</span>/sec</div>
+
+    <button class="upgrade" onclick="buy('multiplier')">
+      Global Multiplier (x<span id="multiplierLevel">1</span>) - <span id="multiplierCost">250</span>💠
+    </button>
+    <div class="stat">Boosts all income</div>
+
+    <button class="upgrade" onclick="buy('luckyBoost')">
+      Lucky Boost (Lv <span id="luckyBoostLevel">0</span>) - <span id="luckyBoostCost">300</span>💠
+    </button>
+    <div class="stat">Chance to spawn rare crystals</div>
+  </div>
+
+  <script>
+    let crystals = 0;
+
+    const upgrades = {
+      clickPower: { level: 1, baseCost: 10, amount: 1 },
+      autoMiner: { level: 0, baseCost: 50 },
+      multiplier: { level: 1, baseCost: 250 },
+      luckyBoost: { level: 0, baseCost: 300 }
+    };
+
+    const DOM = {
+      count: document.getElementById('count'),
+      crystal: document.getElementById('crystal'),
+      rare: document.getElementById('rare'),
+
+      clickPowerLevel: document.getElementById('clickPowerLevel'),
+      clickPowerCost: document.getElementById('clickPowerCost'),
+      clickPowerAmount: document.getElementById('clickPowerAmount'),
+
+      autoMinerLevel: document.getElementById('autoMinerLevel'),
+      autoMinerCost: document.getElementById('autoMinerCost'),
+      autoMinerAmount: document.getElementById('autoMinerAmount'),
+
+      multiplierLevel: document.getElementById('multiplierLevel'),
+      multiplierCost: document.getElementById('multiplierCost'),
+
+      luckyBoostLevel: document.getElementById('luckyBoostLevel'),
+      luckyBoostCost: document.getElementById('luckyBoostCost')
+    };
+
+    function getCost(type) {
+      const u = upgrades[type];
+      return Math.floor(u.baseCost * Math.pow(1.5, u.level));
+    }
+
+    function updateUI() {
+      DOM.count.textContent = `Crystals: ${Math.floor(crystals)}`;
+      DOM.clickPowerLevel.textContent = upgrades.clickPower.level;
+      DOM.clickPowerCost.textContent = getCost('clickPower');
+      DOM.clickPowerAmount.textContent = upgrades.clickPower.amount * upgrades.multiplier.level;
+
+      DOM.autoMinerLevel.textContent = upgrades.autoMiner.level;
+      DOM.autoMinerCost.textContent = getCost('autoMiner');
+      DOM.autoMinerAmount.textContent = upgrades.autoMiner.level * upgrades.multiplier.level;
+
+      DOM.multiplierLevel.textContent = upgrades.multiplier.level;
+      DOM.multiplierCost.textContent = getCost('multiplier');
+
+      DOM.luckyBoostLevel.textContent = upgrades.luckyBoost.level;
+      DOM.luckyBoostCost.textContent = getCost('luckyBoost');
+    }
+
+    function getClickGain() {
+      return upgrades.clickPower.amount * upgrades.multiplier.level;
+    }
+
+    function getAutoGain() {
+      return upgrades.autoMiner.level * upgrades.multiplier.level;
+    }
+
+    function buy(type) {
+      const cost = getCost(type);
+      if (crystals >= cost) {
+        crystals -= cost;
+        upgrades[type].level++;
+
+        if (type === 'clickPower') {
+          upgrades.clickPower.amount += 1;
+        }
+
+        updateUI();
+      } else {
+        alert('Not enough crystals!');
+      }
+    }
+
+    function collectCrystal() {
+      crystals += getClickGain();
+      updateUI();
+    }
+
+    function collectRare() {
+      crystals += 100 * upgrades.multiplier.level;
+      DOM.rare.style.display = 'none';
+      updateUI();
+    }
+
+    // Rare Crystal Spawner
+    setInterval(() => {
+      if (Math.random() < 0.01 * upgrades.luckyBoost.level) {
+        DOM.rare.style.display = 'block';
+        setTimeout(() => DOM.rare.style.display = 'none', 5000);
+      }
+    }, 2000);
+
+    // Auto-Miner Tick
+    setInterval(() => {
+      crystals += getAutoGain();
+      updateUI();
+    }, 1000);
+
+    DOM.crystal.addEventListener('click', collectCrystal);
+    updateUI();
+  </script>
+</body>
+</html>
